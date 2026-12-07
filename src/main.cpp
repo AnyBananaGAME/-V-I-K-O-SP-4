@@ -64,6 +64,45 @@ int main() {
   }
 
   showMenu();
+  vector<int> quantities(menuItems.size(), 0);
+
+  while (true) {
+    int choice;
+    int quantity;
+
+    cout << "Pasirinkite patiekala: ";
+
+    if (!(cin >> choice)) {
+      if (cin.eof()) return 0;
+
+      cin.clear();
+      cin.ignore(9999999, '\n');
+      cout << "Iveskite skaiciu!" << endl;
+      continue;
+    }
+
+    if (choice == 0) break;
+
+    if (choice < 1 || choice > menuItems.size()) {
+      cout << "Atsiprašome bet tokio patiekalo nėra! Pasirinkite nuo 0-" << menuItems.size() << endl;
+      continue;
+    }
+
+    while (true) {
+      cout << "Iveskite porciju skaiciu: ";
+
+      if (cin >> quantity && quantity > 0) break;
+      if (cin.eof()) return 0;
+
+      cin.clear();
+      cin.ignore(999999999, '\n');
+
+      cout << "Porciju skaicius turi buti bent 1!" << endl;
+    }
+
+    // 1 - 1 kad index butu 0
+    quantities[choice - 1] += quantity;
+  }
 
   return 0;
 }
