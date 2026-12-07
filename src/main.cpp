@@ -51,6 +51,45 @@ void showMenu() {
   cout << "0. Baigti uzsakyma" << endl;
 }
 
+void writeCheck(ostream& out, const vector<int>& quantities) {
+  double total = 0;
+
+  out << fixed << setprecision(2);
+  out << "Sveiki atvykę į restoraną „Tipo Maistas“!" << endl <<  endl;
+
+  for (int i = 0; i < menuItems.size(); i++) {
+    if (quantities[i] == 0) continue;
+
+    double price = menuItems[i].menuPrice * quantities[i];
+    total += price;
+
+    out << quantities[i] << " "
+        << menuItems[i].menuItem << " - "
+        << price << " EUR" << endl;
+  }
+
+  double tax = total * 0.21;
+
+  out << endl;
+  out << "Tarpinė suma: " << total << " EUR" << endl;
+  out << "Mokesčiai (21%): " << tax << " EUR" << endl;
+  out << "Galutinė suma: " << total + tax << " EUR" << endl;
+}
+
+void printCheck(const vector<int>& quantities) {
+  writeCheck(cout, quantities);
+
+  ofstream fs("receipt.txt");
+
+  if (!fs.is_open()) {
+    cout << "Nepavyko išsaugoti sąskaitos!" << endl;
+    return;
+  }
+
+  writeCheck(fs, quantities);
+  fs.close();
+}
+
 int main() {
   SetConsoleOutputCP(CP_UTF8);
   SetConsoleCP(CP_UTF8);
@@ -103,6 +142,7 @@ int main() {
     // 1 - 1 kad index butu 0
     quantities[choice - 1] += quantity;
   }
+  printCheck(quantities);
 
   return 0;
 }
