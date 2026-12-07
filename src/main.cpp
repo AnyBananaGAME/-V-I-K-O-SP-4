@@ -4,6 +4,7 @@
 #include <vector>
 #include <windows.h>
 #include <fstream>
+#include <algorithm>
 
 using namespace std;
 
@@ -12,6 +13,14 @@ struct menuItemType {
   double menuPrice;
 };
 vector<menuItemType> menuItems;
+
+size_t characterCount(const string& text) {
+  size_t count = 0;
+  for (unsigned char byte : text) {
+    if ((byte & 0xC0) != 0x80) ++count;
+  }
+  return count;
+}
 
 bool getData() {
   ifstream fs("menu.txt");
@@ -41,11 +50,19 @@ bool getData() {
 }
 
 void showMenu() {
+  size_t nameWidth = 0;
+  for (const auto& item : menuItems) {
+    nameWidth = max(nameWidth, characterCount(item.menuItem));
+  }
+
   cout << "Pusryciu meniu" << endl;
 
-  for (int i = 0; i < menuItems.size(); i++) {
-    cout << i + 1 << ". " << menuItems[i].menuItem << " - " << fixed
-         << setprecision(2) << menuItems[i].menuPrice << " EUR" << endl;
+  for (size_t i = 0; i < menuItems.size(); ++i) {
+    const auto& item = menuItems[i];
+    cout << left << setw(4) << to_string(i + 1) + ". "
+         << item.menuItem << string(nameWidth - characterCount(item.menuItem), ' ')
+         << "  " << right << setw(5) << fixed << setprecision(2)
+         << item.menuPrice << " EUR" << endl;
   }
 
   cout << "0. Baigti uzsakyma" << endl;
@@ -53,29 +70,36 @@ void showMenu() {
 
 void writeCheck(ostream& out, const vector<int>& quantities) {
   double total = 0;
+  size_t nameWidth = 0;
+  for (const auto& item : menuItems) {
+    nameWidth = max(nameWidth, characterCount(item.menuItem));
+  }
 
   out << fixed << setprecision(2);
   out << "Sveiki atvykę į restoraną „Tipo Maistas“!" << endl <<  endl;
 
-  for (int i = 0; i < menuItems.size(); i++) {
+  for (size_t i = 0; i < menuItems.size(); ++i) {
     if (quantities[i] == 0) continue;
 
     double price = menuItems[i].menuPrice * quantities[i];
     total += price;
 
-    out << quantities[i] << " "
-        << menuItems[i].menuItem << " - "
-        << price << " EUR" << endl;
+    out << left << setw(3) << quantities[i]
+        << menuItems[i].menuItem
+        << string(nameWidth - characterCount(menuItems[i].menuItem) + 2, ' ')
+        << right << setw(7) << price << " EUR" << endl;
   }
 
   double tax = total * 0.21;
 
   out << endl;
-  out << "Tarpinė suma: " << total << " EUR" << endl;
-  out << "Mokesčiai (21%): " << tax << " EUR" << endl;
-  out << "Galutinė suma: " << total + tax << " EUR" << endl;
+  out << left << setw(nameWidth + 5) << "Tarpinė suma"
+      << right << setw(7) << total << " EUR" << endl;
+  out << left << setw(nameWidth + 5) << "Mokesčiai (21%)"
+      << right << setw(7) << tax << " EUR" << endl;
+  out << left << setw(nameWidth + 5) << "Galutinė suma"
+      << right << setw(7) << total + tax << " EUR" << endl;
 }
-
 void printCheck(const vector<int>& quantities) {
   writeCheck(cout, quantities);
 
